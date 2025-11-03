@@ -1,3 +1,17 @@
+Notes on 2025 october
+
+This is a fork of gwtupload.
+
+This is a branch made from gwtupload 1.0.3 (from 2015).
+
+The purpose of the changes is to make it compatible with gwt 2.11.0 and jakarta (jee 9).
+
+The goal is to keep an old gwt application working with new spring-boot environment (jakarta). Only the core
+modul is usable.
+
+
+------------------------------------
+
 GWTUpload & JSUpload
 
 GWTUpload is a library for uploading files to web servers, showing a progress bar with real information about the process (file size, bytes transferred, etc). It uses ajax requests to ask the web server for the upload progress. It has two components written in java, the server side with servlet and utility classes, and the client side that is compiled into javascript using gwt.

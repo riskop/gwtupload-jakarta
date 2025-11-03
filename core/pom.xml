@@ -1,20 +1,23 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
   <modelVersion>4.0.0</modelVersion>
-  <artifactId>gwtupload</artifactId>
+  <artifactId>gwtupload-jakarta</artifactId>
   <packaging>jar</packaging>
   <name>GwtUpload library</name>
   <description>GwtUpload library: client and server classes (compatible with: Gwt 1.6.x,1.7.x,2.0.x)</description>
 
   <parent>
     <groupId>com.googlecode.gwtupload</groupId>
-    <artifactId>gwtupload-project</artifactId>
+    <artifactId>gwtupload-project-jakarta</artifactId>
     <version>1.0.3</version>
   </parent>
 
   <dependencies>
     <dependency>
+        <!--
       <groupId>com.google.gwt</groupId>
+      -->
+        <groupId>org.gwtproject</groupId>
       <artifactId>gwt-user</artifactId>
       <version>${gwtVersion}</version>
       <scope>provided</scope>
@@ -25,16 +28,32 @@
       <version>${junitVersion}</version>
       <scope>test</scope>
     </dependency>
+      <!--
     <dependency>
       <groupId>commons-fileupload</groupId>
       <artifactId>commons-fileupload</artifactId>
       <version>${commonsFileuploadVersion}</version>
     </dependency>
+    -->
+      <!-- https://mvnrepository.com/artifact/org.apache.commons/commons-fileupload2-jakarta-servlet6 -->
+      <dependency>
+          <groupId>org.apache.commons</groupId>
+          <artifactId>commons-fileupload2-jakarta-servlet6</artifactId>
+          <version>2.0.0-M4</version>
+      </dependency>
+      <dependency>
+          <groupId>jakarta.servlet</groupId>
+          <artifactId>jakarta.servlet-api</artifactId>
+          <version>6.0.0</version>
+      </dependency>
+
+      <!--
     <dependency>
       <groupId>commons-io</groupId>
       <artifactId>commons-io</artifactId>
       <version>${commonsIoVersion}</version>
     </dependency>
+    -->
     <dependency>
       <groupId>log4j</groupId>
       <artifactId>log4j</artifactId>

@@ -16,9 +16,9 @@
  */
 package gwtupload.server;
 
-import org.apache.commons.fileupload.FileItem;
-import org.apache.commons.fileupload.FileItemFactory;
-import org.apache.commons.fileupload.FileItemHeaders;
+import org.apache.commons.fileupload2.core.FileItem;
+import org.apache.commons.fileupload2.core.FileItemFactory;
+import org.apache.commons.fileupload2.core.FileItemHeaders;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -42,143 +42,7 @@ import static gwtupload.shared.UConsts.MULTI_SUFFIX;
  * @author Manolo Carrasco Moñino
  *
  */
-public class MemoryFileItemFactory implements FileItemFactory, Serializable {
+public class MemoryFileItemFactory /*implements FileItemFactory, Serializable*/ {
 
-  /**
-   * A serializable OutputStream stored in memory.
-   *
-   */
-  public class SerializableByteArrayOutputStream extends OutputStream implements Serializable {
-
-    private static final long serialVersionUID = 1L;
-
-    private byte[] buff = new byte[requestSize];
-    private int size = 0;
-
-    public byte[] get() {
-      return buff;
-    }
-
-    public void reset() {
-      size = 0;
-    }
-
-    public int size() {
-      return size;
-    }
-
-    @Override
-    public void write(int b) throws IOException {
-      buff[size++] = (byte) b;
-    }
-  }
-
-  private static final int DEFAULT_REQUEST_SIZE = 4096 * 1024;
-
-  private static final long serialVersionUID = 1L;
-
-  int requestSize;
-
-  private HashMap<String, Integer> map = new HashMap<String, Integer>();
-
-  public MemoryFileItemFactory() {
-    this(DEFAULT_REQUEST_SIZE);
-  }
-
-  public MemoryFileItemFactory(int requestSize) {
-    this.requestSize = requestSize;
-  }
-
-  public FileItem createItem(String fieldName, final String contentType, final boolean isFormField, final String fileName) {
-
-    Integer cont = map.get(fieldName) != null ? (map.get(fieldName) + 1): 0;
-    map.put(fieldName, cont);
-    final String fName = fieldName.replace(MULTI_SUFFIX, "") + "-" + cont;
-
-    return new FileItem() {
-
-      private static final long serialVersionUID = 1L;
-      String ctype;
-      SerializableByteArrayOutputStream data = new SerializableByteArrayOutputStream();
-      String fname;
-
-      boolean formfield;
-
-      String name;
-      {
-        ctype = contentType;
-        fname = fName;
-        name = fileName;
-        formfield = isFormField;
-      };
-
-      public void delete() {
-        data.reset();
-      }
-
-      public byte[] get() {
-        return data.get();
-      }
-
-      public String getContentType() {
-        return ctype;
-      }
-
-      public String getFieldName() {
-        return fname;
-      }
-
-      public InputStream getInputStream() throws IOException {
-        return new ByteArrayInputStream(get());
-      }
-
-      public String getName() {
-        return name;
-      }
-
-      public OutputStream getOutputStream() throws IOException {
-        return data;
-      }
-
-      public long getSize() {
-        return data.size();
-      }
-
-      public String getString() {
-        return data.toString();
-      }
-
-      public String getString(String arg0) throws UnsupportedEncodingException {
-        return new String(get(), arg0);
-      }
-
-      public boolean isFormField() {
-        return formfield;
-      }
-
-      public boolean isInMemory() {
-        return true;
-      }
-
-      public void setFieldName(String arg0) {
-        fname = arg0;
-      }
-
-      public void setFormField(boolean arg0) {
-        formfield = arg0;
-      }
-
-      public void write(File arg0) throws Exception {
-        throw new UnsupportedOperationException("Writing to file is not allowed");
-      }
-
-      public FileItemHeaders getHeaders() {
-        return null;
-      }
-
-      public void setHeaders(FileItemHeaders headers) {
-      }
-
-    };
-  }
+    // TODO
 }

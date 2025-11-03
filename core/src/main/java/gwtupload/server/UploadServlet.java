@@ -16,12 +16,13 @@
  */
 package gwtupload.server;
 
-import org.apache.commons.fileupload.FileItem;
-import org.apache.commons.fileupload.FileItemFactory;
-import org.apache.commons.fileupload.FileUploadBase;
-import org.apache.commons.fileupload.FileUploadBase.SizeLimitExceededException;
-import org.apache.commons.fileupload.disk.DiskFileItemFactory;
-import org.apache.commons.fileupload.servlet.ServletFileUpload;
+import org.apache.commons.fileupload2.core.FileItem;
+import org.apache.commons.fileupload2.core.FileItemFactory;
+//import org.apache.commons.fileupload2.core.FileUploadBase;
+//import org.apache.commons.fileupload2.FileUploadBase.SizeLimitExceededException;
+import org.apache.commons.fileupload2.core.DiskFileItemFactory;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletFileUpload;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletRequestContext;
 import org.apache.commons.io.IOUtils;
 
 import java.io.IOException;
@@ -38,13 +39,13 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.ResourceBundle;
 
-import javax.servlet.Servlet;
-import javax.servlet.ServletConfig;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.Servlet;
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import static gwtupload.shared.UConsts.MULTI_SUFFIX;
 import static gwtupload.shared.UConsts.PARAM_DELAY;
@@ -354,7 +355,11 @@ public class UploadServlet extends HttpServlet implements Servlet {
     if (removeData && sessionFiles != null) {
       for (FileItem fileItem : sessionFiles) {
         if (fileItem != null && !fileItem.isFormField()) {
-          fileItem.delete();
+            try {
+                fileItem.delete();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         }
       }
     }
@@ -634,7 +639,8 @@ public class UploadServlet extends HttpServlet implements Servlet {
   private long getContentLength(HttpServletRequest request) {
     long size = -1;
     try {
-      size = Long.parseLong(request.getHeader(FileUploadBase.CONTENT_LENGTH));
+      //size = Long.parseLong(request.getHeader(FileUploadBase.CONTENT_LENGTH));
+        size = Long.parseLong(request.getHeader("Content-length"));
     } catch (NumberFormatException e) {
     }
     return size;
@@ -758,8 +764,12 @@ public class UploadServlet extends HttpServlet implements Servlet {
 
   private String formFieldToXml(FileItem i) {
     Map<String, String> item = new HashMap<String, String>();
-    item.put(TAG_VALUE, "" + i.getString());
-    item.put(TAG_FIELD, "" + i.getFieldName());
+      try {
+          item.put(TAG_VALUE, "" + i.getString());
+      } catch (IOException e) {
+          throw new RuntimeException(e);
+      }
+      item.put(TAG_FIELD, "" + i.getFieldName());
 
     Map<String, String> param = new HashMap<String, String>();
     param.put(TAG_PARAM, statusToString(item));
@@ -819,7 +829,8 @@ public class UploadServlet extends HttpServlet implements Servlet {
    * @return FileItemFactory
    */
   protected FileItemFactory getFileItemFactory(long requestSize) {
-    return new DefaultFileItemFactory();
+    //return new DefaultFileItemFactory();
+      return new DiskFileItemFactory.Builder().get();
   }
 
   /**
@@ -934,7 +945,8 @@ public class UploadServlet extends HttpServlet implements Servlet {
 
       // Create the factory used for uploading files,
       FileItemFactory factory = getFileItemFactory(getContentLength(request));
-      ServletFileUpload uploader = new ServletFileUpload(factory);
+      //ServletFileUpload uploader = new ServletFileUpload(factory);
+        JakartaServletFileUpload uploader = new JakartaServletFileUpload(factory);
       uploader.setSizeMax(maxSize);
       uploader.setFileSizeMax(maxFileSize);
       uploader.setProgressListener(listener);
@@ -973,10 +985,12 @@ public class UploadServlet extends HttpServlet implements Servlet {
       RuntimeException ex = new UploadActionException(getMessage("restricted", e.getMessage()), e);
       listener.setException(ex);
       throw ex;
+      /* TODO
     } catch (SizeLimitExceededException e) {
       RuntimeException ex = new UploadSizeLimitException(e.getPermittedSize(), e.getActualSize());
       listener.setException(ex);
       throw ex;
+       */
     } catch (UploadSizeLimitException e) {
       listener.setException(e);
       throw e;
@@ -1038,6 +1052,7 @@ public class UploadServlet extends HttpServlet implements Servlet {
   /**
    * DiskFileItemFactory for Multiple file selection.
    */
+  /*
   public static class DefaultFileItemFactory extends DiskFileItemFactory {
     private HashMap<String, Integer> map = new HashMap<String, Integer>();
 
@@ -1049,4 +1064,5 @@ public class UploadServlet extends HttpServlet implements Servlet {
       return super.createItem(fieldName, contentType, isFormField, fileName);
     }
   }
+   */
 }
